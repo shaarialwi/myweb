@@ -92,7 +92,7 @@ function mosaic(){
 }
 function draw(){
 c.width=c.clientWidth*2;c.height=c.clientHeight*2;g.scale(c.width/640,c.height/400)
-g.fillStyle='#f25925';g.beginPath();g.arc(145,203,76,0,7);g.fill();mosaic()
+mosaic()
 for(let j=0;j<66;j++){
 g.beginPath()
 for(let i=0;i<=640;i+=2){
