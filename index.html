@@ -91,14 +91,8 @@ function mosaic(){
  g.restore()
 }
 function draw(){
-c.width=c.clientWidth*2;c.height=c.clientHeight*2;g.scale(c.width/640,c.height/400)
-mosaic()
-for(let j=0;j<66;j++){
-g.beginPath()
-for(let i=0;i<=640;i+=2){
-let x=i/640,t=j/65,y=273+115*t-(148-76*t)*Math.exp(-Math.pow((x-.37-.31*t)/.19,2))-85*Math.exp(-Math.pow((x-.88+.1*t)/.18,2))+16*Math.sin(x*13+t*5)
-y=369+(y-341)*.32*Math.pow(Math.sin(Math.PI*x),.55)
-g.lineTo(i,y)}
-g.strokeStyle=j%7?'#30322c':'#141510';g.lineWidth=.85;g.stroke();g.lineTo(640,400);g.lineTo(0,400);g.fillStyle='#faf9f5';g.fill()}}
+c.width=c.clientWidth*2;c.height=c.clientHeight*2;
+ mosaic()
+}
 draw();window.onresize=draw
 </script></html>
