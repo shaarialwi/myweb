@@ -71,24 +71,31 @@ function mosaic(){
  g.setTransform(2*s,0,0,2*s,2*(cx-568*s),2*h*.025)
  let seed=13
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
- for(let y=0;y<755;y+=10){
-  for(let x=(y%20?10:0);x<1180;x+=20){
-   let r=0,b=0,v=0
-   for(let u=2;u<20;u+=4)for(let t=1;t<10;t+=2){
-    let i=((y+t)*1208+x+u)*4
-    r+=pix[i];v+=pix[i+1];b+=pix[i+2]
+ // Reject neutral backdrop pixels before averaging each brick.
+ for(let y=0;y<755;y+=7){
+  for(let x=(y%14?7:0);x<1180;x+=14){
+   let r=0,v=0,b=0,weight=0
+   for(let t=0;t<7;t++)for(let u=0;u<14;u++){
+    const px=x+u,py=y+t,i=(py*1208+px)*4
+    const R=pix[i],G=pix[i+1],B=pix[i+2]
+    const inner=((px-568)/138)**2+((py-308)/202)**2<1
+    const light=.3*R+.59*G+.11*B
+    const clamp=n=>Math.max(0,Math.min(1,n))
+    const keep=inner?1:Math.max(clamp((95-light)/45),clamp((R-B-12)/25))
+    r+=keep*R;v+=keep*G;b+=keep*B;weight+=keep
    }
-   r/=25;v/=25;b/=25
+   const coverage=weight/98
+   if(coverage<.14)continue
+   r/=weight;v/=weight;b/=weight
    const grey=.3*r+.59*v+.11*b
-   const edge=Math.max(0,(Math.abs(x+10-568)-180)/290,(y-540)/205)
-   const bg=grey>164&&Math.max(r,v,b)-Math.min(r,v,b)<24
-   if((bg&&!(Math.abs(x-558)<135&&y>120&&y<450))||edge>rand()**.6)continue
-   let tone=.4*grey+(rand()-.5)*13
+   const edge=Math.max(0,(Math.abs(x+7-568)-192)/295,(y-608)/147)
+   if(edge>rand()**.45)continue
+   const tone=.4*grey+(rand()-.5)*5
    const rgb=[r,v,b].map(k=>Math.round(k*.6+tone))
-   g.globalAlpha=Math.max(0,1-edge*.85)
+   g.globalAlpha=coverage*coverage*(3-2*coverage)*Math.max(0,1-edge*.88)
    g.fillStyle='rgb('+rgb.join(',')+')'
-   const shift=edge**2*140*(x<568?-1:1)*rand()
-   g.fillRect(x+shift,y,19,9)
+   const shift=edge**2*110*(x<568?-1:1)*rand()
+   g.fillRect(x+shift,y,13.35,6.35)
   }
  }
  g.restore()
