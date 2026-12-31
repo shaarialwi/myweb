@@ -3,9 +3,12 @@
 @media(max-width:950px){#cards{grid-template-columns:repeat(2,1fr)}}@media(max-width:680px){nav{gap:12px}.brand{font-size:18px}header{gap:8px;padding:15px 0}nav a:last-child{padding:8px 11px}section{padding:40px 0 205px}canvas{width:100%;height:200px;top:auto;bottom:0}section p,input{width:100%}h1{font-size:16vw}#cards{grid-template-columns:1fr}button{padding:8px 12px}main{padding:30px 0}h2{font-size:34px}}
 section{isolation:isolate}section{padding-block:clamp(96px,9vw,135px)}@media(max-width:680px){section{padding:40px 0 clamp(250px,76vw,340px)}canvas{height:clamp(250px,76vw,340px)}}
 @media(max-width:680px){}
+section{background:radial-gradient(ellipse at 33% 44%,#191e31,transparent 54%),#08090e;color:white;border-radius:20px;margin-top:22px;padding-inline:4%}section p{color:#d3d5df;width:50%}section>canvas{width:48%}h1{position:relative;width:54%;aspect-ratio:5.6;margin:26px 0;font-size:6vw;white-space:nowrap;letter-spacing:-.055em}h1 canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}h1.ready span{opacity:0}h1 em{color:inherit}
+@media(max-width:680px){section{padding-inline:6%}section p,h1,section>canvas{width:100%}h1{font-size:13vw;margin:22px 0}section>canvas{top:auto;bottom:0}}
+@media print,(forced-colors:active){h1.ready span{opacity:1}h1 canvas{display:none}}
 </style>
 <header id="home"><a class="brand" href="#home"><span class="mark">✳</span>Shaari Alwi</a><nav><a href="#projects">Projects</a><a href="https://github.com/shaarialwi">GitHub ↗</a></nav></header>
-<section><canvas aria-hidden="true"></canvas><small>Personal portfolio · Malaysia</small><h1>Shaari Alwi<em>.</em></h1><p>I build maps, dashboards and web apps that help people explore Malaysian data and solve everyday problems.</p></section>
+<section><canvas aria-hidden="true"></canvas><small>Personal portfolio · Malaysia</small><h1><span>Shaari Alwi.</span><canvas aria-hidden="true" width="1680" height="300"></canvas></h1><p>I build maps, dashboards and web apps that help people explore Malaysian data and solve everyday problems.</p></section>
 <main id="projects"><div class="row"><h2>Projects<sup aria-live="polite"></sup></h2><input type="search" placeholder="Search projects" aria-label="Search projects"></div><div class="filters"></div><div id="cards"></div></main><footer>© Shaari Alwi<a href="#home">Back to top ↑</a></footer>
 <script>
 const projects=`casMY|CasMY|Maps|Find EV charging stations across Malaysia and check where to stop along a route.|casmy
@@ -95,4 +98,37 @@ c.width=c.clientWidth*2;c.height=c.clientHeight*2;
  mosaic()
 }
 draw();window.onresize=draw
+
+// Sample the actual heading so its accessible text and artwork stay in sync.
+function paintName(){
+ const el=document.querySelector('h1'), layer=el.querySelector('canvas')
+ const ctx=layer.getContext('2d'), label=el.querySelector('span').textContent
+ ctx.font='bold 280px Arial,sans-serif'
+ const m=ctx.measureText(label), W=layer.width,H=layer.height
+ ctx.save()
+ ctx.translate(16,150+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)
+ ctx.scale((W-32)/m.width,1)
+ ctx.fillText(label,0,0);ctx.restore()
+ const alpha=ctx.getImageData(0,0,W,H).data
+ ctx.clearRect(0,0,W,H)
+ let seed=427
+ const random=()=>((seed=seed*16807%2147483647)/2147483647)
+ const colors=['#fff','#ecf5ff','#cedfff','#fafbff','#90bcff','#ffd6ac','#a5f4ff']
+ let count=0
+ for(let j=0;j<H-4;j+=4)for(let i=0;i<W-4;i+=4){
+  const x=i+Math.floor(random()*4),y=j+Math.floor(random()*4)
+  if(alpha[(y*W+x)*4+3]<120)continue
+  count++
+  const r=.65+random()*1.85
+  ctx.globalAlpha=.46+random()*.54
+  ctx.fillStyle=colors[Math.floor(random()**1.6*colors.length)]
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()
+  if(random()<.045){
+   ctx.globalAlpha=.27;ctx.fillRect(x-5,y-1,10,2);ctx.fillRect(x-1,y-5,2,10)
+   ctx.globalAlpha=.32;ctx.fillRect(x+random()*42-21,y+random()*36-18,3,3)
+  }
+ }
+ if(count>1000)el.classList.add('ready')
+}
+paintName()
 </script></html>
